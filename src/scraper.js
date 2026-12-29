@@ -1,12 +1,11 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
-
-const clean = value => String(value || '').replace(/\\s+/g, ' ').trim();
+const clean = value => String(value || '').replace(/\s+/g, ' ').trim();
 
 async function getSubstackPost(url) {
   let parsed;
   try { parsed = new URL(url); } catch { throw new Error('Link tidak valid.'); }
-  if (!['http:', 'https:'].includes(parsed.protocol) || !/(^|\\.)substack\\.com$/i.test(parsed.hostname)) {
+  if (!['http:', 'https:'].includes(parsed.protocol) || !/(^|\.)substack\.com$/i.test(parsed.hostname)) {
     throw new Error('Kirim link post dari domain Substack.');
   }
   const response = await axios.get(parsed.toString(), {
@@ -14,7 +13,7 @@ async function getSubstackPost(url) {
     headers: { 'User-Agent': 'Mozilla/5.0 (compatible; VintageQuoteBot/1.0)' }
   });
   const $ = cheerio.load(response.data);
-  const meta = name => clean($(`meta[property="${name}"]`).attr('content') || $(`meta[name="${name}"]`).attr('content'));
+  const meta = name => clean($('meta[property="' + name + '"]').attr('content') || $('meta[name="' + name + '"]').attr('content'));
   const title = meta('og:title') || clean($('h1').first().text()) || 'Untitled';
   const author = meta('article:author') || clean($('[rel="author"]').first().text()) || clean($('[class*="author-name"]').first().text()) || 'Substack author';
   const canonical = $('link[rel="canonical"]').attr('href') || parsed.toString();
