@@ -34,7 +34,7 @@ async function makeScreenshotImage(post) {
   const font = lines.length > 11 ? 39 : lines.length > 8 ? 43 : 47;
   const lineHeight = Math.round(font * 1.48);
   const contentHeight = lines.length * lineHeight;
-  const contentTop = Math.max(790, Math.min(1040, Math.round(1040 - contentHeight / 2)));
+  const contentTop = Math.max(640, Math.min(900, Math.round(1050 - contentHeight / 2)));
   const textSvg = lines.map((line, i) => '<text x="105" y="' + (contentTop + i * lineHeight) + '" class="postText">' + esc(line) + '</text>').join('');
   const author = esc(post.author || 'Substack author');
   const handle = esc(post.handle || '');
@@ -44,7 +44,7 @@ async function makeScreenshotImage(post) {
   '<filter id="blur"><feGaussianBlur stdDeviation="75"/></filter><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="22"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
   '<style>.postTitle{font-family:Arial,sans-serif;font-size:34px;font-weight:600;fill:#f3f1ef}.postText{font-family:Arial,sans-serif;font-size:' + font + 'px;fill:#f4f3f2}.author{font-family:Arial,sans-serif;font-size:33px;font-weight:600;fill:#f5f4f3}.handle{font-family:Arial,sans-serif;font-size:23px;fill:#a6a5a7}.small{font-family:Arial,sans-serif;font-size:20px;letter-spacing:2px;fill:#aaa8a5}</style></defs>' +
   '<rect width="1080" height="1920" fill="url(#bg)"/><g filter="url(#blur)" opacity=".72"><circle cx="120" cy="500" r="230" fill="#4a3840"/><circle cx="920" cy="820" r="280" fill="#263c4b"/><circle cx="560" cy="1570" r="260" fill="#594638"/><circle cx="900" cy="180" r="190" fill="#34313f"/></g><rect width="1080" height="1920" fill="#08090b" opacity=".24"/>' +
-  '<text x="70" y="72" font-family="Arial,sans-serif" font-size=" thirty" fill="#fff">9:41</text>' +
+  '<text x="70" y="72" font-family="Arial,sans-serif" font-size="30" fill="#fff">9:41</text>' +
   '<g transform="translate(815 42)" fill="#fff"><rect x="0" y="25" width="9" height="17" rx="3"/><rect x="16" y="18" width="9" height="24" rx="3"/><rect x="32" y="10" width="9" height="32" rx="3"/><path d="M75 23 Q101 -2 127 23 L101 49 Z"/><rect x="151" y="10" width="56" height="32" rx="8" fill="none" stroke="#fff" stroke-width="3"/><rect x="155" y="14" width="42" height="24" rx="4"/><rect x="209" y="20" width="5" height="12" rx="2"/></g>' +
   '<text x="70" y="150" font-family="Arial,sans-serif" font-size="25" fill="#d5d4d3" letter-spacing="3">SUBSTACK</text>' +
   '<g filter="url(#shadow)"><rect x="48" y="205" width="984" height="1460" rx="42" fill="#242426" stroke="#38383a" stroke-width="2"/><circle cx="111" cy="292" r="31" fill="#d9c3a0"/><text x="163" y="287" class="author">' + author + '</text><text x="163" y="326" class="handle">' + handle + '</text><circle cx="945" cy="282" r="5" fill="#a8a8a8"/><circle cx="965" cy="282" r="5" fill="#a8a8a8"/><circle cx="985" cy="282" r="5" fill="#a8a8a8"/><path d="M88 375 H992" stroke="#414144" stroke-width="2"/>' +
