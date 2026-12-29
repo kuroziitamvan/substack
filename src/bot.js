@@ -1,7 +1,7 @@
 require('dotenv').config();
 const { Telegraf, Markup } = require('telegraf');
 const { getSubstackPost } = require('./scraper');
-const { makeVintageImage, makeScreenshotImage } = require('./generator');
+const { makeVintageImage, makeScreenshotImage, makeFilmArchiveImage } = require('./generator');
 if (!process.env.BOT_TOKEN) { console.error('BOT_TOKEN belum diisi di .env'); process.exit(1); }
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
@@ -18,7 +18,7 @@ const fontButtons = template => Markup.inlineKeyboard([
 ]);
 
 bot.start(ctx => ctx.reply(
-  'Substack Story Maker\n\nKirim link post atau Notes Substack publik. Pilih V1 Vintage atau V2 Screenshot, lalu pilih font.'
+  'Substack Story Maker\n\nKirim link post atau Notes Substack publik. Pilih V1 Vintage, V2 Screenshot, atau V3 Film Archive, lalu pilih font.'
 ));
 bot.help(ctx => ctx.reply('Kirim link Substack publik. Pilih template, lalu pilih font sebelum gambar dibuat.'));
 
@@ -36,7 +36,8 @@ bot.on('text', async ctx => {
       '\n\nPilih desain gambar:',
       Markup.inlineKeyboard([
         [Markup.button.callback('V1 · Vintage Paper', 'template:v1:' + id)],
-        [Markup.button.callback('V2 · iPhone Screenshot', 'template:v2:' + id)]
+        [Markup.button.callback('V2 · iPhone Screenshot', 'template:v2:' + id)],
+        [Markup.button.callback('V3 · Film Archive', 'template:v3:' + id)]
       ])
     );
   } catch (error) {
@@ -46,7 +47,7 @@ bot.on('text', async ctx => {
   }
 });
 
-bot.action(/^template:(v1|v2):(.+)$/, async ctx => {
+bot.action(/^template:(v1|v2|v3):(.+)$/, async ctx => {
   const template = ctx.match[1];
   const id = ctx.match[2];
   const post = pending.get(ctx.chat.id + ':' + id);
@@ -63,7 +64,7 @@ bot.action(/^template:(v1|v2):(.+)$/, async ctx => {
   await ctx.editMessageText('Pilih font untuk ' + template.toUpperCase() + ':\n\nRekomendasi: Avenir untuk tampilan clean dan modern.', keyboard);
 });
 
-bot.action(/^font:(v1|v2):(sf|avenir|georgia|baskerville|garamond|courier):(.+)$/, async ctx => {
+bot.action(/^font:(v1|v2|v3):(sf|avenir|georgia|baskerville|garamond|courier):(.+)$/, async ctx => {
   const template = ctx.match[1];
   const font = ctx.match[2];
   const id = ctx.match[3];
@@ -73,9 +74,11 @@ bot.action(/^font:(v1|v2):(sf|avenir|georgia|baskerville|garamond|courier):(.+)$
   await ctx.answerCbQuery('Membuat gambar...');
   await ctx.editMessageText('Sedang membuat ' + template.toUpperCase() + ' dengan font ' + font + '...');
   try {
-    const image = template === 'v2'
-      ? await makeScreenshotImage(post, font)
-      : await makeVintageImage(post, font);
+    const image = template === 'v3'
+      ? await makeFilmArchiveImage(post, font)
+      : template === 'v2'
+        ? await makeScreenshotImage(post, font)
+        : await makeVintageImage(post, font);
     await ctx.replyWithPhoto(
       { source: image, filename: 'substack-' + template + '-' + font + '.png' },
       { caption: '✦ ' + post.title + '\nBy ' + post.author + (post.handle ? ' ' + post.handle : '') + '\nSumber: ' + post.url }
