@@ -70,7 +70,7 @@ async function makeFilmArchiveImage(post, fontKey = 'garamond') {
   const font = lines.length > 11 ? 37 : lines.length > 8 ? 41 : 45;
   const lineHeight = Math.round(font * 1.48);
   const textHeight = lines.length * lineHeight;
-  const top = Math.max(760, Math.min(930, Math.round(900 - textHeight / 2)));
+  const top = Math.max(650, Math.min(800, Math.round(1000 - textHeight / 2)));
   const body = lines.map((line, i) => '<text x="142" y="' + (top + i * lineHeight) + '" class="body">' + esc(line) + '</text>').join('');
   const titleLines = wrap(post.title || 'A NOTE FROM SUBSTACK', 32).slice(0, 2);
   const title = titleLines.map((line, i) => '<text x="142" y="' + (390 + i * 52) + '" class="title">' + esc(line) + '</text>').join('');
