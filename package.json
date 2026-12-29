@@ -1,0 +1,1 @@
+{"name":"substack-vintage-bot","version":"1.0.0","description":"Telegram bot that turns short Substack excerpts into vintage editorial story images","main":"src/bot.js","scripts":{"start":"node src/bot.js"},"engines":{"node":">=20"},"dependencies":{"axios":"^1.7.9","cheerio":"^1.0.0","dotenv":"^16.4.7","sharp":"^0.33.5","telegraf":"^4.16.3"}}
