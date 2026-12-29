@@ -62,4 +62,43 @@ async function makeScreenshotImage(post, fontKey = 'sf') {
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
-module.exports = { makeVintageImage, makeScreenshotImage };
+
+async function makeFilmArchiveImage(post, fontKey = 'garamond') {
+  const family = FONTS[fontKey] || FONTS.garamond;
+  const raw = String(post.excerpt || post.title || '').replace(/\s+/g, ' ').trim().slice(0, 720);
+  const lines = wrap(raw, fontKey === 'courier' ? 31 : 39).slice(0, 13);
+  const font = lines.length > 11 ? 37 : lines.length > 8 ? 41 : 45;
+  const lineHeight = Math.round(font * 1.48);
+  const textHeight = lines.length * lineHeight;
+  const top = Math.max(760, Math.min(930, Math.round(900 - textHeight / 2)));
+  const body = lines.map((line, i) => '<text x="142" y="' + (top + i * lineHeight) + '" class="body">' + esc(line) + '</text>').join('');
+  const titleLines = wrap(post.title || 'A NOTE FROM SUBSTACK', 32).slice(0, 2);
+  const title = titleLines.map((line, i) => '<text x="142" y="' + (390 + i * 52) + '" class="title">' + esc(line) + '</text>').join('');
+  const author = esc(post.author || 'Unknown author');
+  const handle = esc(post.handle || '');
+  const svg = '<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">' +
+  '<defs><linearGradient id="filmBg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#171717"/><stop offset=".5" stop-color="#303030"/><stop offset="1" stop-color="#111"/></linearGradient>' +
+  '<filter id="softGrain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .12"/></feComponentTransfer></filter>' +
+  '<filter id="cardShadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="20"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+  '<style>.eyebrow{font-family:Arial,sans-serif;font-size:19px;letter-spacing:5px;fill:#aaa}.title{font-family:Arial,sans-serif;font-size:43px;font-weight:600;fill:#f4f4f2}.body{font-family:' + family + ';font-size:' + font + 'px;fill:#e9e9e7}.author{font-family:Arial,sans-serif;font-size:29px;font-weight:600;fill:#f5f5f3}.handle{font-family:Arial,sans-serif;font-size:21px;fill:#aaa}.footer{font-family:Arial,sans-serif;font-size:17px;letter-spacing:3px;fill:#999}.index{font-family:Georgia,serif;font-size:27px;font-style:italic;fill:#888}</style></defs>' +
+  '<rect width="1080" height="1920" fill="url(#filmBg)"/><rect width="1080" height="1920" filter="url(#softGrain)" opacity=".35"/>' +
+  '<rect x="48" y="48" width="984" height="1824" fill="none" stroke="#777" stroke-width="1"/>' +
+  '<rect x="75" y="75" width="930" height="1770" fill="none" stroke="#444" stroke-width="1"/>' +
+  '<g fill="#777" opacity=".8">' +
+  Array.from({length:13},(_,i)=>'<rect x="88" y="' +(115+i*130)+ '" width="18" height="62" rx="3"/><rect x="974" y="' +(115+i*130)+ '" width="18" height="62" rx="3"/>').join('') +
+  '</g>' +
+  '<text x="135" y="155" class="eyebrow">THE FILM ARCHIVE</text><text x="945" y="155" text-anchor="end" class="eyebrow">FRAME 01</text>' +
+  '<path d="M135 190 H945" stroke="#666" stroke-width="1"/>' +
+  '<g filter="url(#cardShadow)"><rect x="118" y="245" width="844" height="1410" rx="8" fill="#242424" stroke="#555" stroke-width="2"/>' +
+  '<text x="160" y="315" class="eyebrow">SUBSTACK / NOTES</text><text x="920" y="315" text-anchor="end" class="index">01 — 03</text>' +
+  '<path d="M160 345 H920" stroke="#555" stroke-width="1"/>' + title +
+  '<text x="160" y="520" class="eyebrow">A PASSAGE TO KEEP</text><path d="M160 545 H920" stroke="#555" stroke-width="1"/>' + body +
+  '<path d="M160 1430 H920" stroke="#666" stroke-width="1"/>' +
+  '<circle cx="183" cy="1500" r="25" fill="#777"/><text x="225" y="1497" class="author">' + author + '</text><text x="225" y="1533" class="handle">' + handle + '</text>' +
+  '<text x="160" y="1600" class="footer">ORIGINAL WORDS · SUBSTACK</text></g>' +
+  '<text x="135" y="1740" class="footer">MONOCHROME COLLECTION</text><text x="945" y="1740" text-anchor="end" class="footer">SOURCE IN CAPTION</text>' +
+  '<path d="M135 1770 H945" stroke="#666" stroke-width="1"/><text x="540" y="1815" text-anchor="middle" class="index">A thought worth keeping.</text></svg>';
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
+module.exports = { makeVintageImage, makeScreenshotImage, makeFilmArchiveImage };
