@@ -62,31 +62,4 @@ async function makeScreenshotImage(post, fontKey = 'sf') {
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
-async function makeMonoEditorialImage(post, fontKey = 'baskerville') {
-  const family = FONTS[fontKey] || FONTS.baskerville;
-  const lines = wrap(String(post.excerpt || '').slice(0, 650), fontKey === 'courier' ? 29 : 37).slice(0, 14);
-  const font = lines.length > 11 ? 39 : lines.length > 8 ? 44 : 49;
-  const lineHeight = Math.round(font * (fontKey === 'courier' ? 1.5 : 1.43));
-  const total = lines.length * lineHeight;
-  const start = Math.max(660, Math.min(890, Math.round(960 - total / 2)));
-  const body = lines.map((line, i) => '<text x="105" y="' + (start + i * lineHeight) + '" class="body">' + esc(line) + '</text>').join('');
-  const titleLines = wrap(post.title || 'A NOTE', 34).slice(0, 2);
-  const title = titleLines.map((line, i) => '<text x="105" y="' + (355 + i * 49) + '" class="title">' + esc(line) + '</text>').join('');
-  const author = esc(post.author || 'Unknown author');
-  const handle = esc(post.handle || '');
-  const svg = '<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">' +
-  '<defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f5f3"/><stop offset="1" stop-color="#dededb"/></linearGradient>' +
-  '<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .055"/></feComponentTransfer></filter>' +
-  '<style>.label{font-family:Arial,sans-serif;font-size:19px;letter-spacing:6px;fill:#555}.title{font-family:Arial,sans-serif;font-size:43px;font-weight:700;letter-spacing:-1px;fill:#111}.body{font-family:' + family + ';font-size:' + font + 'px;fill:#171717}.author{font-family:Arial,sans-serif;font-size:29px;font-weight:700;fill:#111}.handle{font-family:Arial,sans-serif;font-size:21px;fill:#666}.foot{font-family:Arial,sans-serif;font-size:17px;letter-spacing:4px;fill:#555}</style></defs>' +
-  '<rect width="1080" height="1920" fill="url(#paper)"/><rect width="1080" height="1920" filter="url(#grain)"/>' +
-  '<rect x="56" y="56" width="968" height="1808" fill="none" stroke="#111" stroke-width="2"/>' +
-  '<rect x="56" y="56" width="968" height="190" fill="#111"/><text x="100" y="135" class="label" fill="#fff" style="fill:#fff">THE SUBSTACK JOURNAL</text><text x="980" y="135" text-anchor="end" class="label" style="fill:#fff">NO. 01</text>' +
-  '<text x="100" y="310" class="label">NOTES / SELECTED WORDS</text><path d="M100 330 H980" stroke="#111" stroke-width="2"/>' + title +
-  '<path d="M100 470 H980" stroke="#999" stroke-width="1"/><text x="100" y="535" class="label">A PASSAGE TO REMEMBER</text>' + body +
-  '<path d="M100 1505 H980" stroke="#111" stroke-width="2"/><text x="100" y="1580" class="author">' + author + '</text><text x="100" y="1620" class="handle">' + handle + '</text>' +
-  '<text x="100" y="1745" class="foot">SUBSTACK NOTE</text><text x="100" y="1790" class="foot">READ THE ORIGINAL · SOURCE IN CAPTION</text>' +
-  '<text x="980" y="1810" text-anchor="end" font-family="Georgia,serif" font-size="70" fill="#111">✳</text></svg>';
-  return sharp(Buffer.from(svg)).png().toBuffer();
-}
-
-module.exports = { makeVintageImage, makeScreenshotImage, makeMonoEditorialImage };
+module.exports = { makeVintageImage, makeScreenshotImage };
