@@ -7,10 +7,20 @@ if (!process.env.BOT_TOKEN) { console.error('BOT_TOKEN belum diisi di .env'); pr
 const bot = new Telegraf(process.env.BOT_TOKEN);
 const pending = new Map();
 
+const fontButtons = template => Markup.inlineKeyboard([
+  [Markup.button.callback('✦ Rekomendasi · Avenir', 'font:' + template + ':avenir:')],
+  [Markup.button.callback('SF Pro · Clean', 'font:' + template + ':sf:')],
+  [Markup.button.callback('Helvetica Neue · Modern', 'font:' + template + ':avenir:')],
+  [Markup.button.callback('Georgia · Editorial', 'font:' + template + ':georgia:')],
+  [Markup.button.callback('Baskerville · Classic', 'font:' + template + ':baskerville:')],
+  [Markup.button.callback('Garamond · Elegant', 'font:' + template + ':garamond:')],
+  [Markup.button.callback('Courier · Typewriter', 'font:' + template + ':courier:')]
+]);
+
 bot.start(ctx => ctx.reply(
-  'Substack Story Maker\n\nKirim link post atau Notes Substack publik. Setelah itu pilih template V1 Vintage atau V2 iPhone Screenshot.'
+  'Substack Story Maker\n\nKirim link post atau Notes Substack publik. Pilih V1 Vintage atau V2 Screenshot, lalu pilih font.'
 ));
-bot.help(ctx => ctx.reply('Kirim link Substack publik. Bot akan menampilkan pilihan template V1 dan V2.'));
+bot.help(ctx => ctx.reply('Kirim link Substack publik. Pilih template, lalu pilih font sebelum gambar dibuat.'));
 
 bot.on('text', async ctx => {
   const url = ctx.message.text.trim();
@@ -18,12 +28,10 @@ bot.on('text', async ctx => {
   const status = await ctx.reply('Sedang membaca post Substack...');
   try {
     const post = await getSubstackPost(url);
-    const id = String(Date.now()) + String(ctx.message.message_id);
+    const id = String(Date.now()).slice(-9) + String(ctx.message.message_id);
     pending.set(ctx.chat.id + ':' + id, post);
     await ctx.telegram.editMessageText(
-      ctx.chat.id,
-      status.message_id,
-      undefined,
+      ctx.chat.id, status.message_id, undefined,
       'Post berhasil dibaca.\n\nPenulis: ' + post.author + (post.handle ? ' (' + post.handle + ')' : '') +
       '\n\nPilih desain gambar:',
       Markup.inlineKeyboard([
@@ -39,17 +47,37 @@ bot.on('text', async ctx => {
 });
 
 bot.action(/^template:(v1|v2):(.+)$/, async ctx => {
-  const version = ctx.match[1];
+  const template = ctx.match[1];
   const id = ctx.match[2];
+  const post = pending.get(ctx.chat.id + ':' + id);
+  if (!post) return ctx.answerCbQuery('Link sudah kedaluwarsa. Kirim ulang link Substack.');
+  await ctx.answerCbQuery();
+  const keyboard = Markup.inlineKeyboard([
+    [Markup.button.callback('✦ Rekomendasi · Avenir', 'font:' + template + ':avenir:' + id)],
+    [Markup.button.callback('SF Pro · Clean', 'font:' + template + ':sf:' + id)],
+    [Markup.button.callback('Georgia · Editorial', 'font:' + template + ':georgia:' + id)],
+    [Markup.button.callback('Baskerville · Classic', 'font:' + template + ':baskerville:' + id)],
+    [Markup.button.callback('Garamond · Elegant', 'font:' + template + ':garamond:' + id)],
+    [Markup.button.callback('Courier · Typewriter', 'font:' + template + ':courier:' + id)]
+  ]);
+  await ctx.editMessageText('Pilih font untuk ' + template.toUpperCase() + ':\n\nRekomendasi: Avenir untuk tampilan clean dan modern.', keyboard);
+});
+
+bot.action(/^font:(v1|v2):(sf|avenir|georgia|baskerville|garamond|courier):(.+)$/, async ctx => {
+  const template = ctx.match[1];
+  const font = ctx.match[2];
+  const id = ctx.match[3];
   const key = ctx.chat.id + ':' + id;
   const post = pending.get(key);
   if (!post) return ctx.answerCbQuery('Link sudah kedaluwarsa. Kirim ulang link Substack.');
   await ctx.answerCbQuery('Membuat gambar...');
-  await ctx.editMessageText('Sedang membuat template ' + version.toUpperCase() + '...');
+  await ctx.editMessageText('Sedang membuat ' + template.toUpperCase() + ' dengan font ' + font + '...');
   try {
-    const image = version === 'v2' ? await makeScreenshotImage(post) : await makeVintageImage(post);
+    const image = template === 'v2'
+      ? await makeScreenshotImage(post, font)
+      : await makeVintageImage(post, font);
     await ctx.replyWithPhoto(
-      { source: image, filename: 'substack-' + version + '.png' },
+      { source: image, filename: 'substack-' + template + '-' + font + '.png' },
       { caption: '✦ ' + post.title + '\nBy ' + post.author + (post.handle ? ' ' + post.handle : '') + '\nSumber: ' + post.url }
     );
     pending.delete(key);
