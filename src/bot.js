@@ -1,7 +1,7 @@
 require('dotenv').config();
 const { Telegraf, Markup } = require('telegraf');
 const { getSubstackPost } = require('./scraper');
-const { makeVintageImage, makeScreenshotImage, makeFilmArchiveImage } = require('./generator');
+const { makeVintageImage, makeScreenshotImage, makeFilmArchiveImage, makeTiredNoteImage } = require('./generator');
 if (!process.env.BOT_TOKEN) { console.error('BOT_TOKEN belum diisi di .env'); process.exit(1); }
 
 const bot = new Telegraf(process.env.BOT_TOKEN);
@@ -37,7 +37,8 @@ bot.on('text', async ctx => {
       Markup.inlineKeyboard([
         [Markup.button.callback('V1 · Vintage Paper', 'template:v1:' + id)],
         [Markup.button.callback('V2 · iPhone Screenshot', 'template:v2:' + id)],
-        [Markup.button.callback('V3 · Film Archive', 'template:v3:' + id)]
+        [Markup.button.callback('V3 · Film Archive', 'template:v3:' + id)],
+        [Markup.button.callback('V4 · Tired Note', 'template:v4:' + id)]
       ])
     );
   } catch (error) {
@@ -47,7 +48,7 @@ bot.on('text', async ctx => {
   }
 });
 
-bot.action(/^template:(v1|v2|v3):(.+)$/, async ctx => {
+bot.action(/^template:(v1|v2|v3|v4):(.+)$/, async ctx => {
   const template = ctx.match[1];
   const id = ctx.match[2];
   const post = pending.get(ctx.chat.id + ':' + id);
@@ -64,7 +65,7 @@ bot.action(/^template:(v1|v2|v3):(.+)$/, async ctx => {
   await ctx.editMessageText('Pilih font untuk ' + template.toUpperCase() + ':\n\nRekomendasi: Avenir untuk tampilan clean dan modern.', keyboard);
 });
 
-bot.action(/^font:(v1|v2|v3):(sf|avenir|georgia|baskerville|garamond|courier):(.+)$/, async ctx => {
+bot.action(/^font:(v1|v2|v3|v4):(sf|avenir|georgia|baskerville|garamond|courier):(.+)$/, async ctx => {
   const template = ctx.match[1];
   const font = ctx.match[2];
   const id = ctx.match[3];
@@ -78,7 +79,9 @@ bot.action(/^font:(v1|v2|v3):(sf|avenir|georgia|baskerville|garamond|courier):(.
       ? await makeFilmArchiveImage(post, font)
       : template === 'v2'
         ? await makeScreenshotImage(post, font)
-        : await makeVintageImage(post, font);
+        : template === 'v4'
+          ? await makeTiredNoteImage(post, font)
+          : await makeVintageImage(post, font);
     await ctx.replyWithPhoto(
       { source: image, filename: 'substack-' + template + '-' + font + '.png' },
       { caption: '✦ ' + post.title + '\nBy ' + post.author + (post.handle ? ' ' + post.handle : '') + '\nSumber: ' + post.url }
