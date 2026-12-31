@@ -105,16 +105,19 @@ async function makeFilmArchiveImage(post, fontKey = 'garamond') {
 
 async function makeTiredNoteImage(post, fontKey = 'avenir') {
   const family = FONTS[fontKey] || FONTS.avenir;
-  const lines = wrap(String(post.excerpt || post.title || '').replace(/\\s+/g, ' ').trim().slice(0, 560), fontKey === 'courier' ? 30 : 37).slice(0, 11);
-  const font = lines.length > 9 ? 39 : lines.length > 6 ? 44 : 49;
+  const raw = String(post.excerpt || post.title || '').replace(/\\s+/g, ' ').trim().slice(0, 560);
+  // Keep each line comfortably inside the card. The conservative character
+  // limit avoids clipping across serif, sans-serif, and typewriter fonts.
+  const lines = wrap(raw, fontKey === 'courier' ? 27 : 32).slice(0, 14);
+  const font = lines.length > 11 ? 34 : lines.length > 8 ? 37 : 40;
   const lineHeight = Math.round(font * 1.48);
   const blockHeight = lines.length * lineHeight;
-  const top = Math.max(760, Math.round(1010 - blockHeight / 2));
-  const quote = lines.map((line, i) => '<text x="315" y="' + (top + i * lineHeight) + '" class="quote">' + esc(line) + '</text>').join('');
+  const top = Math.max(590, Math.min(790, Math.round(965 - blockHeight / 2)));
+  const quote = lines.map((line, i) => '<text x="150" y="' + (top + i * lineHeight) + '" class="quote">' + esc(line) + '</text>').join('');
   const author = esc(post.author || 'Unknown author');
   const handle = esc(post.handle || '');
   const svg = '<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">' +
-  '<defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .055"/></feComponentTransfer></filter>' +
+  '<defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .045"/></feComponentTransfer></filter>' +
   '<filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="20"/><feOffset dy="13"/><feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
   '<style>.eyebrow{font-family:Arial,sans-serif;font-size:22px;letter-spacing:5px;fill:#666}.quote{font-family:' + family + ';font-size:' + font + 'px;fill:#292929}.author{font-family:Arial,sans-serif;font-size:27px;font-weight:600;fill:#333}.handle{font-family:Arial,sans-serif;font-size:21px;fill:#777}.foot{font-family:Arial,sans-serif;font-size:17px;letter-spacing:3px;fill:#777}</style></defs>' +
   '<rect width="1080" height="1920" fill="#d9d9d9"/><rect width="1080" height="1920" filter="url(#grain)"/>' +
