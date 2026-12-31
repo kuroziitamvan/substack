@@ -39,6 +39,7 @@ async function makeVintageImage(post, fontKey = 'garamond') {
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 async function makeScreenshotImage(post, fontKey = 'sf') {
+  const statusTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
   const family = FONTS[fontKey] || FONTS.sf;
   const lines = wrap(String(post.excerpt || '').slice(0, 650), fontKey === 'courier' ? 29 : 36).slice(0, 14);
   const font = lines.length > 11 ? 39 : lines.length > 8 ? 43 : 47;
@@ -53,7 +54,7 @@ async function makeScreenshotImage(post, fontKey = 'sf') {
   '<filter id="blur"><feGaussianBlur stdDeviation="75"/></filter><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="22"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
   '<style>.postText{font-family:' + family + ';font-size:' + font + 'px;fill:#f4f3f2}.author{font-family:Arial,sans-serif;font-size:33px;font-weight:600;fill:#f5f4f3}.handle{font-family:Arial,sans-serif;font-size:23px;fill:#a6a5a7}.small{font-family:Arial,sans-serif;font-size:20px;letter-spacing:2px;fill:#aaa8a5}.micro{font-family:Arial,sans-serif;font-size:17px;letter-spacing:5px;fill:#777}</style></defs>' +
   '<rect width="1080" height="1920" fill="url(#bg)"/><g filter="url(#blur)" opacity=".72"><circle cx="120" cy="500" r="230" fill="#414141"/><circle cx="920" cy="820" r="280" fill="#353535"/><circle cx="560" cy="1570" r="260" fill="#4a4a4a"/><circle cx="900" cy="180" r="190" fill="#303030"/></g><rect width="1080" height="1920" fill="#080808" opacity=".24"/>' +
-  '<text x="70" y="72" font-family="Arial,sans-serif" font-size="30" fill="#fff">9:41</text>' +
+  '<text x="70" y="72" font-family="Arial,sans-serif" font-size="30" fill="#fff">' + statusTime + '</text>' +
   '<g transform="translate(815 42)" fill="#fff"><rect x="0" y="25" width="9" height="17" rx="3"/><rect x="16" y="18" width="9" height="24" rx="3"/><rect x="32" y="10" width="9" height="32" rx="3"/><path d="M75 23 Q101 -2 127 23 L101 49 Z"/><rect x="151" y="10" width="56" height="32" rx="8" fill="none" stroke="#fff" stroke-width="3"/><rect x="155" y="14" width="42" height="24" rx="4"/><rect x="209" y="20" width="5" height="12" rx="2"/></g>' +
   '<text x="70" y="150" font-family="Arial,sans-serif" font-size="25" fill="#d5d4d3" letter-spacing="3">SUBSTACK</text>' +
   '<g filter="url(#shadow)"><rect x="48" y="205" width="984" height="1460" rx="42" fill="#242424" stroke="#383838" stroke-width="2"/><circle cx="111" cy="292" r="31" fill="#bdbdbd"/><text x="163" y="287" class="author">' + author + '</text><text x="163" y="326" class="handle">' + handle + '</text><circle cx="945" cy="282" r="5" fill="#a8a8a8"/><circle cx="965" cy="282" r="5" fill="#a8a8a8"/><circle cx="985" cy="282" r="5" fill="#a8a8a8"/><path d="M88 375 H992" stroke="#414141" stroke-width="2"/>' +
