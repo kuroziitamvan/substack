@@ -102,4 +102,35 @@ async function makeFilmArchiveImage(post, fontKey = 'garamond') {
   return sharp(Buffer.from(svg)).png().toBuffer();
 }
 
-module.exports = { makeVintageImage, makeScreenshotImage, makeFilmArchiveImage };
+
+async function makeTiredNoteImage(post, fontKey = 'avenir') {
+  const family = FONTS[fontKey] || FONTS.avenir;
+  const lines = wrap(String(post.excerpt || post.title || '').replace(/\\s+/g, ' ').trim().slice(0, 560), fontKey === 'courier' ? 30 : 37).slice(0, 11);
+  const font = lines.length > 9 ? 39 : lines.length > 6 ? 44 : 49;
+  const lineHeight = Math.round(font * 1.48);
+  const blockHeight = lines.length * lineHeight;
+  const top = Math.max(760, Math.round(1010 - blockHeight / 2));
+  const quote = lines.map((line, i) => '<text x="315" y="' + (top + i * lineHeight) + '" class="quote">' + esc(line) + '</text>').join('');
+  const author = esc(post.author || 'Unknown author');
+  const handle = esc(post.handle || '');
+  const svg = '<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">' +
+  '<defs><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .055"/></feComponentTransfer></filter>' +
+  '<filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="20"/><feOffset dy="13"/><feComponentTransfer><feFuncA type="linear" slope=".18"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+  '<style>.eyebrow{font-family:Arial,sans-serif;font-size:22px;letter-spacing:5px;fill:#666}.quote{font-family:' + family + ';font-size:' + font + 'px;fill:#292929}.author{font-family:Arial,sans-serif;font-size:27px;font-weight:600;fill:#333}.handle{font-family:Arial,sans-serif;font-size:21px;fill:#777}.foot{font-family:Arial,sans-serif;font-size:17px;letter-spacing:3px;fill:#777}</style></defs>' +
+  '<rect width="1080" height="1920" fill="#d9d9d9"/><rect width="1080" height="1920" filter="url(#grain)"/>' +
+  '<text x="930" y="250" text-anchor="end" class="eyebrow">QUIET NOTES</text>' +
+  '<g filter="url(#shadow)"><rect x="55" y="315" width="970" height="1160" rx="54" fill="#f7f7f7"/>' +
+  '<circle cx="195" cy="495" r="82" fill="#d1d1d1"/>' +
+  '<path d="M150 486 Q165 467 180 486 M207 486 Q222 467 237 486" fill="none" stroke="#555" stroke-width="9" stroke-linecap="round"/>' +
+  '<path d="M186 525 Q196 516 206 525" fill="none" stroke="#555" stroke-width="7" stroke-linecap="round"/>' +
+  '<path d="M255 420 l10 -22 l10 22 M278 405 l8 -17 l8 17" fill="none" stroke="#888" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '<text x="315" y="465" class="eyebrow">A THOUGHT, QUIETLY KEPT</text><path d="M315 500 H925" stroke="#d0d0d0" stroke-width="2"/>' +
+  quote +
+  '<path d="M110 1325 H970" stroke="#d0d0d0" stroke-width="2"/>' +
+  '<text x="145" y="1390" class="author">' + author + '</text><text x="145" y="1430" class="handle">' + handle + '</text></g>' +
+  '<text x="540" y="1595" text-anchor="middle" class="foot">SUBSTACK / NOTES</text><text x="540" y="1650" text-anchor="middle" class="foot">A LITTLE SPACE TO FEEL</text>' +
+  '<path d="M390 1710 H690" stroke="#888" stroke-width="1"/><text x="540" y="1765" text-anchor="middle" class="eyebrow">MONOCHROME EDITION</text></svg>';
+  return sharp(Buffer.from(svg)).png().toBuffer();
+}
+
+module.exports = { makeVintageImage, makeScreenshotImage, makeFilmArchiveImage, makeTiredNoteImage };
