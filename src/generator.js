@@ -105,7 +105,7 @@ async function makeFilmArchiveImage(post, fontKey = 'garamond') {
 
 async function makeTiredNoteImage(post, fontKey = 'avenir') {
   const family = FONTS[fontKey] || FONTS.avenir;
-  const raw = String(post.excerpt || post.title || '').replace(/\\s+/g, ' ').trim().slice(0, 560);
+  const raw = String(post.excerpt || post.title || '').replace(/\s+/g, ' ').trim().slice(0, 560);
   // Keep each line comfortably inside the card. The conservative character
   // limit avoids clipping across serif, sans-serif, and typewriter fonts.
   const lines = wrap(raw, fontKey === 'courier' ? 27 : 32).slice(0, 14);
